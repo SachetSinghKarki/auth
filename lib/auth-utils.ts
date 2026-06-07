@@ -4,15 +4,10 @@ import { redirect } from "next/navigation";
 
 export const authSession = async () => {
   try {
-    const session = auth.api.getSession({ headers: await headers() });
-
-    if (!session) {
-      throw new Error("No active session found");
-    }
-
+    const session = await auth.api.getSession({ headers: await headers() });
     return session;
   } catch {
-    throw new Error("Authentication failed: ");
+    return null;
   }
 };
 

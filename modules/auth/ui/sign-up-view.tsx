@@ -6,6 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -39,6 +40,10 @@ const formSchema = z
   });
 
 export const SignUpView = () => {
+  const [verificationNoticeEmail, setVerificationNoticeEmail] = React.useState<
+    string | null
+  >(null);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -59,17 +64,20 @@ export const SignUpView = () => {
         },
         {
           onSuccess: () => {
+            setVerificationNoticeEmail(data.email);
             form.reset();
-            toast.success("Signed up successfully!");
+            toast.success("Sign up successful. Please verify your email.");
           },
           onError: (error) => {
             console.log(error);
+            setVerificationNoticeEmail(null);
             toast.error("Invalid email or password. Please try again.");
           },
         },
       );
     } catch (error) {
       console.log(error);
+      setVerificationNoticeEmail(null);
       toast.error("An error occurred while signing up. Please try again.");
     }
   };
@@ -98,6 +106,15 @@ export const SignUpView = () => {
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-2">
+        {verificationNoticeEmail && (
+          <Alert className="mb-5 border-emerald-200 bg-emerald-50 text-emerald-950">
+            <AlertTitle>Sign up successful</AlertTitle>
+            <AlertDescription className="text-emerald-900">
+              Please verify your email. We sent a verification link to{" "}
+              {verificationNoticeEmail}.
+            </AlertDescription>
+          </Alert>
+        )}
         <form
           id="sign-up-form"
           className="space-y-5"

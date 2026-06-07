@@ -44,23 +44,26 @@ export const SignInView = () => {
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     try {
-      await authClient.signIn.email({
+      const { data: response, error } = await authClient.signIn.email({
         email: data.email,
         password: data.password,
-      }, 
-      {
-        onSuccess: () => {
-          form.reset();
-          toast.success("Signed in successfully!");
-          router.push("/");
+      });
 
-        },
-        onError: (error) => {
-          console.log(error);
-          toast.error("Invalid email or password. Please try again.");
-        },
+      if (error) {
+        console.log(error);
+        if (error.status === 403) {
+          toast.error("Please verify your email before signing in.");
+          return;
+        }
+        toast.error("Invalid email or password. Please try again.");
+        return;
       }
-    )
+
+      if (response?.twoFactorRedirect) {
+        return;
+      }
+
+      router.push("/");
     } catch (error) {
       console.log(error);
       toast.error("An error occurred while signing in. Please try again.");
@@ -132,7 +135,13 @@ export const SignInView = () => {
                     htmlFor="form-rhf-demo-title"
                     className="text-sm font-medium text-foreground/80"
                   >
-                    Password
+                    <span>Password</span>
+                    <span 
+                    className="text-blue-600 cursor-pointer"
+                    onClick={()=> {
+                      router.push("/request-forgot-password");
+                    }}
+                    >Forgot Password?</span>
                   </FieldLabel>
                   <Input
                     {...field}
